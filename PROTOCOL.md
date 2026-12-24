@@ -1,0 +1,94 @@
+# Evaluation protocol (declared before any model was run)
+
+This file was committed before the first model result existed. Anything that changes after results were seen is
+listed in the README under "Changes after seeing results". The git history is the record.
+
+## Question
+
+Project 38 asked for a recommender comparison on public MovieLens ratings: popularity and item-similarity
+baselines first, then matrix factorization, chronological splits, cold-start users tested separately, and a target
+of **10% relative NDCG@10 improvement**, with Recall@10, catalog coverage and cold-start performance reported.
+
+## Data and what counts as relevant
+
+MovieLens 100K (see `data/PROVENANCE.md`). A test item is **relevant** for a user if the user rated it **4 or 5**.
+Items a user already rated before the test period are never recommended again. Recommendations are ranked over the
+whole catalog (no sampled negatives).
+
+## Splits (time-aware, no leakage)
+
+**Protocol A, primary: global chronological split.** All 100,000 ratings are sorted by timestamp. The first 60% of
+ratings are train, the next 10% are validation, the last 30% are test. Cut points are timestamps, so no rating at
+the cut-off time appears on both sides. Consequences, accepted in advance: most users rate in one short session, so
+many test users have no earlier rating at all (cold-start users) and a model can only be personal for the rest.
+
+**Protocol B, secondary: per-user temporal holdout.** For each user, ratings are sorted by time; the last 20% (at
+least one) are test, the 10% before them (at least one) are validation, the rest are train. Every user has history.
+This protocol is *not* leakage-free across users (training contains other users' later ratings), so it is reported
+as a power check on personalization, never as the headline.
+
+**Sensitivity.** Protocol A is repeated with a 70/10/20 split, with every hyperparameter re-tuned.
+
+**Catalog.** The recommendable catalog is the set of items with at least one rating in the data the model is fitted
+on. Test ratings on items outside it cannot be recommended by any collaborative model; they are dropped from the
+relevant set and their share is reported.
+
+**Tuning discipline.** Hyperparameters are chosen on validation NDCG@10 (validation RMSE for the rating model),
+fitting on train only. The chosen configuration is then refit on train plus validation and evaluated on test
+**once**. Ablations and sweeps run on validation only.
+
+**Segments (by number of ratings in the fitted history).** Cold: 0. Sparse: 1 to 19. Established: 20 or more.
+Items: head = the 20% most-rated catalog items, tail = the 50% least-rated, mid = the rest.
+
+## Models
+
+Random; global popularity (count of ratings); damped item-mean ranking; item-kNN (cosine on binary interactions,
+shrinkage, top-k neighbours); PureSVD (truncated SVD of the binary matrix); implicit-feedback ALS (Hu, Koren and
+Volinsky; hand-written, all ratings as interactions with confidence 1 + alpha); EASE (closed-form linear
+autoencoder; an extra strong baseline, not required by the spec); biased explicit matrix factorization ranked by
+predicted rating (hand-written ALS on residuals of a damped bias model); ALS with a popularity penalty.
+Users with no history get the popularity ranking from every personalised model, except in the cold-start table
+which also tests demographic popularity (item counts within gender x age band, shrunk toward global counts).
+
+Grids (validation only):
+
+| Model | Grid |
+|---|---|
+| Item-mean damping m | 1, 5, 10, 25, 50 |
+| Item-kNN | k in 20, 50, 100, 200; shrinkage s in 0, 10, 50 |
+| PureSVD | factors 10, 20, 50, 100 |
+| ALS | factors 16, 32, 64; reg 1, 10, 50; alpha 5, 20, 60; 15 iterations |
+| EASE | lambda 10, 100, 500, 1000, 3000 |
+| Explicit MF | factors 8, 16, 32; reg 5, 10, 20; 15 iterations; bias damping 10 |
+| Popularity penalty beta | 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0; rule: the largest beta whose validation NDCG@10 is at least 95% of beta = 0 |
+| Demographic shrinkage | 5, 20, 100, 500 |
+
+## Metrics
+
+NDCG@10 (binary gain), Recall@10, MAP@10 (normalised by min(relevant, 10)), hit rate@10, RMSE (all models that
+predict ratings, with a fallback chain for unseen users/items, reported with the share of ratings that needed it),
+catalog coverage@10, novelty (mean self-information of recommended items, in bits), head share of recommendations,
+and hit rate by item tier. Only users with at least one relevant catalog item are scored for ranking metrics.
+
+**Uncertainty.** 95% percentile bootstrap over **users** (2,000 resamples, fixed seed). Comparisons between models
+use the same resampled users (paired).
+
+## Success criteria, fixed now
+
+The spec target is "10% relative NDCG@10 improvement" for matrix factorization over the baselines.
+
+- **Primary target.** On protocol A, test NDCG@10 over all scored users: implicit ALS (tuned on validation) divided
+  by the better of {popularity, item-kNN} (better = higher validation NDCG@10) is at least 1.10.
+  - **Met (strict):** the paired-bootstrap 95% interval of `NDCG(ALS) - 1.10 * NDCG(baseline)` lies above zero.
+  - **Met on the point estimate only:** ratio of at least 1.10 but the interval includes zero.
+  - **Not met:** ratio below 1.10.
+- **Secondary targets, same rule:** (1) the same comparison on users with at least one rating of history
+  (sparse plus established); (2) the same comparison on protocol B; (3) the best of all models against the better
+  baseline (an upper bound on what any model here achieves).
+- **Reported regardless of outcome:** cold-start, coverage, novelty, RMSE, ablations. A result that misses a
+  target is reported as a miss.
+
+## Not claimed
+
+No online, A/B or user-study evidence. No claim about any other dataset, and no claim about how this compares to
+any other project.
