@@ -65,8 +65,8 @@ def ranking_table(res: TestResult, label: str, segments=None) -> pd.DataFrame:
                 rows.append((label, model, seg, metric, float(v.mean()), lo, hi, n))
             top = ev.top[mask]
             cov = len(np.unique(top)) / n_cat
-            samples = np.array([(np.bincount(top[idx].ravel(), minlength=res.hist.n_items) > 0).sum() / n_cat for idx in boot.idx])
-            lo, hi = ci(samples)
+            # no interval: coverage counts distinct items, which a user bootstrap biases downward (duplicated users add no new items)
+            lo = hi = np.nan
             rows.append((label, model, seg, "coverage10", cov, lo, hi, n))
     return pd.DataFrame(rows, columns=["protocol", "model", "segment", "metric", "value", "ci_low", "ci_high", "n_users"])
 
@@ -174,3 +174,23 @@ def data_summary_row(res: TestResult, tuned: Tuned, label: str, dims_users: int,
         "share_relevant_off_catalog": res.off_catalog_relevant / max(res.n_relevant, 1),
         "tuned_baseline": tuned.baseline, "tuned_beta": tuned.beta,
     }
+
+
+def pairwise_als_table(res: TestResult, label: str) -> pd.DataFrame:
+    """Implicit ALS minus every other model, NDCG@10, paired bootstrap over the same users."""
+    ref = _check_same_users(res.rank)
+    segs = segment_masks(ref.hist_n)
+    rows = []
+    for seg in ("all", "warm"):
+        mask = segs[seg]
+        if mask.sum() < 2:
+            continue
+        boot = UserBootstrap(int(mask.sum()), stream=STREAMS[seg] + 120)
+        a = M.ndcg_at_k(res.rank["als"].hits, res.rank["als"].n_rel)[mask]
+        for model, ev in res.rank.items():
+            if model == "als":
+                continue
+            b = M.ndcg_at_k(ev.hits, ev.n_rel)[mask]
+            lo, hi = ci(boot.means(a - b))
+            rows.append((label, seg, model, int(mask.sum()), float(a.mean()), float(b.mean()), float((a - b).mean()), lo, hi))
+    return pd.DataFrame(rows, columns=["protocol", "segment", "other_model", "n_users", "ndcg10_als", "ndcg10_other", "diff", "ci_low", "ci_high"])

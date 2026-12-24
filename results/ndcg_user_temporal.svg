@@ -1,46 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-labelledby="t d">
-<title id="t">Test NDCG@10, per-user temporal holdout (secondary protocol)</title><desc id="d">Dot and whisker chart of test NDCG@10 with 95% bootstrap intervals.</desc>
+<title id="t">Test NDCG@10, per-user holdout with random tie-break (secondary protocol B)</title><desc id="d">Dot and whisker chart of test NDCG@10 with 95% bootstrap intervals.</desc>
 <rect width="760" height="330" fill="#ffffff"/>
-<text x="20.0" y="28.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#191919" text-anchor="start" font-weight="bold">Test NDCG@10, per-user temporal holdout (secondary protocol)</text>
+<text x="20.0" y="28.0" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#191919" text-anchor="start" font-weight="bold">Test NDCG@10, per-user holdout with random tie-break (secondary protocol B)</text>
 <circle cx="20.0" cy="46.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
 <text x="30.0" y="50.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">Baselines</text>
 <circle cx="180.0" cy="46.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
 <text x="190.0" y="50.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">Latent-factor models</text>
 <circle cx="340.0" cy="46.0" r="5" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/>
 <text x="350.0" y="50.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#666666" text-anchor="start" font-weight="normal">EASE</text>
-<text x="200.0" y="86.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">905 users</text>
+<text x="200.0" y="86.0" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#191919" text-anchor="start" font-weight="bold">909 users</text>
 <line x1="200.0" y1="96.0" x2="200.0" y2="308.0" stroke="#e6e6e6" stroke-width="1"/>
 <text x="200.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#666666" text-anchor="middle" font-weight="normal">0.00</text>
-<line x1="325.0" y1="96.0" x2="325.0" y2="308.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="325.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#666666" text-anchor="middle" font-weight="normal">0.05</text>
-<line x1="450.0" y1="96.0" x2="450.0" y2="308.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="450.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#666666" text-anchor="middle" font-weight="normal">0.10</text>
-<line x1="575.0" y1="96.0" x2="575.0" y2="308.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="575.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#666666" text-anchor="middle" font-weight="normal">0.15</text>
-<line x1="700.0" y1="96.0" x2="700.0" y2="308.0" stroke="#e6e6e6" stroke-width="1"/>
-<text x="700.0" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#666666" text-anchor="middle" font-weight="normal">0.20</text>
+<line x1="438.1" y1="96.0" x2="438.1" y2="308.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="438.1" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#666666" text-anchor="middle" font-weight="normal">0.10</text>
+<line x1="676.2" y1="96.0" x2="676.2" y2="308.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="676.2" y="322.0" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#666666" text-anchor="middle" font-weight="normal">0.20</text>
 <text x="190.0" y="113.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">Popularity</text>
-<line x1="405.7" y1="109.0" x2="451.7" y2="109.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="428.9" cy="109.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="407.0" y1="109.0" x2="454.6" y2="109.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="430.5" cy="109.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
 <text x="190.0" y="139.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">Item mean rating</text>
-<line x1="344.1" y1="135.0" x2="385.3" y2="135.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="363.8" cy="135.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="377.1" y1="135.0" x2="421.0" y2="135.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="399.1" cy="135.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
 <text x="190.0" y="165.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">Item-kNN</text>
-<line x1="559.9" y1="161.0" x2="622.0" y2="161.0" stroke="#f47230" stroke-width="2"/>
-<circle cx="589.4" cy="161.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="559.4" y1="161.0" x2="619.1" y2="161.0" stroke="#f47230" stroke-width="2"/>
+<circle cx="588.8" cy="161.0" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
 <text x="190.0" y="191.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">PureSVD</text>
-<line x1="570.9" y1="187.0" x2="633.1" y2="187.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="601.6" cy="187.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="579.9" y1="187.0" x2="641.2" y2="187.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="610.6" cy="187.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
 <text x="190.0" y="217.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">Implicit ALS</text>
-<line x1="546.5" y1="213.0" x2="604.1" y2="213.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="575.3" cy="213.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="571.6" y1="213.0" x2="630.8" y2="213.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="599.9" cy="213.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
 <text x="190.0" y="243.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">EASE</text>
-<line x1="573.0" y1="239.0" x2="636.8" y2="239.0" stroke="#00b894" stroke-width="2"/>
-<circle cx="604.7" cy="239.0" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="575.0" y1="239.0" x2="637.2" y2="239.0" stroke="#00b894" stroke-width="2"/>
+<circle cx="605.2" cy="239.0" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/>
 <text x="190.0" y="269.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">Biased MF (ratings)</text>
-<line x1="307.6" y1="265.0" x2="341.2" y2="265.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="323.6" cy="265.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="309.7" y1="265.0" x2="342.3" y2="265.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="325.4" cy="265.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
 <text x="190.0" y="295.0" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#191919" text-anchor="end" font-weight="normal">ALS + popularity penalty</text>
-<line x1="529.0" y1="291.0" x2="583.4" y2="291.0" stroke="#257de0" stroke-width="2"/>
-<circle cx="555.3" cy="291.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="557.8" y1="291.0" x2="616.0" y2="291.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="586.0" cy="291.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
 </svg>

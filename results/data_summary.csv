@@ -1,4 +1,4 @@
-protocol,train_ratings,val_ratings,test_ratings,catalog_items_at_test,test_users_scored,cold,sparse,established,relevant_test_ratings,relevant_off_catalog,share_relevant_off_catalog,tuned_baseline,tuned_beta,boundary_tie_users
-chrono_60_10_30,60000,10001,29999,1573,390,269,7,114,16406,281,0.017128,popularity,0.400000,0
-chrono_70_10_20,70001,10002,19997,1616,287,192,5,90,11303,95,0.008405,item_knn,0.200000,0
-user_temporal,70012,9988,20000,1611,905,0,103,802,9558,17,0.001779,item_knn,0.100000,500
+protocol,train_ratings,val_ratings,test_ratings,catalog_items_at_test,test_users_scored,cold,sparse,established,relevant_test_ratings,relevant_off_catalog,share_relevant_off_catalog,tuned_baseline,tuned_beta,boundary_tie_users,share_ratings_tied_with_same_user
+chrono_60_10_30,60000,10001,29999,1573,390,269,7,114,16406,281,0.017128,popularity,0.400000,0,0.757720
+chrono_70_10_20,70001,10002,19997,1616,287,192,5,90,11303,95,0.008405,item_knn,0.200000,0,0.757720
+user_temporal,70012,9988,20000,1613,909,0,104,805,9569,17,0.001777,item_knn,0.100000,500,0.757720

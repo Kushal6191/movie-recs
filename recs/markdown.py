@@ -7,7 +7,7 @@ import pandas as pd
 from .plots import LABELS
 
 PRIMARY, SENSITIVITY, SECONDARY = "chrono_60_10_30", "chrono_70_10_20", "user_temporal"
-PROTOCOL_LABEL = {PRIMARY: "A: chronological 60/10/30 (primary)", SENSITIVITY: "A': chronological 70/10/20 (sensitivity)", SECONDARY: "B: per-user temporal holdout (secondary)"}
+PROTOCOL_LABEL = {PRIMARY: "A: chronological 60/10/30 (primary)", SENSITIVITY: "A': chronological 70/10/20 (sensitivity)", SECONDARY: "B: per-user holdout by timestamp, ties random (secondary)"}
 MAIN = ["random", "popularity", "item_mean", "item_knn", "pure_svd", "als", "ease", "biased_mf", "als_poppen", "demographic_popularity", "als_demo"]
 
 
@@ -106,9 +106,12 @@ def summary_block(summary: pd.DataFrame) -> str:
                     rows, "llrrrr")
 
 
-def readme_blocks(metrics, rmse, summary, tiers, targets, tuned) -> str:
+def readme_blocks(metrics, rmse, summary, tiers, targets, vs_pop, tuning, ablation, vs_als) -> str:
+    from .headline import headline_block
+
     rm, _ = rmse_block(rmse, PRIMARY)
     blocks = {
+        "headline": headline_block(metrics, vs_pop, targets, tuning, summary, ablation, rmse, vs_als),
         "summary": summary_block(summary),
         "ranking_a": ranking_block(metrics, PRIMARY),
         "segments_a": segment_block(metrics, PRIMARY),

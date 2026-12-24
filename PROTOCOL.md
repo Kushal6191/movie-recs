@@ -92,3 +92,28 @@ The spec target is "10% relative NDCG@10 improvement" for matrix factorization o
 
 No online, A/B or user-study evidence. No claim about any other dataset, and no claim about how this compares to
 any other project.
+
+## Amendments after the first full run (2026-12-23)
+
+The first full run is committed unchanged in `results/first_run/` (git commit 8a180a8). After seeing it I changed
+the following, and everything else in this file stands. The changes follow from two problems found in that run, not
+from a wish to move a number, but they were made after the test numbers existed, so the final results are
+exploratory in that sense and the README reports both runs.
+
+1. **Explicit-MF grid was mis-specified.** Regularization 5, 10 and 20 (weighted by the number of ratings) shrank
+   every factor to zero: all nine grid points gave identical validation RMSE, so "biased MF" was just the bias
+   model. New grid: factors 8, 16, 32; regularization 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2.
+2. **Grids whose chosen value sat on an edge were extended once, for every model**, so that no baseline is
+   under-tuned relative to the factorization models. Item-mean damping adds 100, 200; item-kNN k becomes 10, 20, 50,
+   100, 200, 400, 800; PureSVD factors add 5; ALS factors add 8, reg adds 200, alpha adds 1; demographic shrinkage
+   adds 2000. The selection rule (best validation NDCG@10) did not change and test data was not used to pick any value.
+3. **Added after the fact, exploratory only:** the router "ALS + demographic cold start" and the stand-alone
+   demographic-popularity model were in the declared model list, but the comparison of those against popularity was
+   not a declared success criterion. It is reported as exploratory.
+4. **Protocol B tie-breaking.** After the first run I found that 75.8% of all ratings share their timestamp with
+   another rating by the same user, and that for 500 of 943 users the last history rating and the first test rating
+   carry the same timestamp. The first run broke those ties by item id. Item ids correlate with release date, so that
+   rule systematically put newer films into the test set. Ties are now broken by a seeded random key (independent of
+   row order and item id). Protocol B is therefore a per-user hold-out that is time-ordered only as far as the
+   timestamps allow, and is described that way in the README. Protocol A is not affected: its cut points never
+   separate equal timestamps.

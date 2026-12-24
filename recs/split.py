@@ -7,6 +7,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from . import SEED
+
 
 @dataclass(frozen=True)
 class Split:
@@ -38,14 +40,18 @@ def chronological_split(df: pd.DataFrame, train_frac: float, val_frac: float, na
     return Split(label, *(p.reset_index(drop=True) for p in (train, val, test)))
 
 
-def user_temporal_split(df: pd.DataFrame, val_frac: float = 0.1, test_frac: float = 0.2, name: str = "user_temporal") -> Split:
+def user_temporal_split(df: pd.DataFrame, val_frac: float = 0.1, test_frac: float = 0.2, name: str = "user_temporal", seed: int = SEED) -> Split:
     """Per user: the latest test_frac of ratings are test, the previous val_frac are validation, the rest train.
 
-    Ratings are ordered by (timestamp, item id); ties inside one user's identical timestamps are broken by
-    item id because their true order is unknown. At least one rating goes to each of val and test, and
-    at least one stays in train.
+    Ratings are ordered by timestamp. Most MovieLens 100K ratings share their timestamp with other ratings of the
+    same user (their true order is unknown), so ties are broken by a seeded random key that does not depend on the
+    row order of `df` or on the item id (item ids correlate with release date, so breaking ties by id would
+    silently move newer films into the test set). At least one rating goes to each of val and test, and at least
+    one stays in train.
     """
-    d = df.sort_values(["user", "ts", "item"], kind="stable").reset_index(drop=True)
+    d = df.sort_values(["user", "item"], kind="stable").reset_index(drop=True)
+    d["_tie"] = np.random.default_rng(seed).random(len(d))
+    d = d.sort_values(["user", "ts", "_tie"], kind="stable").reset_index(drop=True)
     n_u = d.groupby("user")["user"].transform("size").to_numpy()
     pos = d.groupby("user").cumcount().to_numpy()
     n_test = np.maximum(1, np.rint(n_u * test_frac)).astype(int)
@@ -54,8 +60,14 @@ def user_temporal_split(df: pd.DataFrame, val_frac: float = 0.1, test_frac: floa
         raise ValueError("a user is too short to split")
     is_test = pos >= n_u - n_test
     is_val = (pos >= n_u - n_test - n_val) & ~is_test
+    d = d.drop(columns="_tie")
     train, val, test = d[~is_test & ~is_val], d[is_val], d[is_test]
     return Split(name, *(p.reset_index(drop=True) for p in (train, val, test)))
+
+
+def tied_share(df: pd.DataFrame) -> float:
+    """Share of ratings that have the same timestamp as another rating by the same user."""
+    return float((df.groupby(["user", "ts"])["item"].transform("size") > 1).mean())
 
 
 def merge_history(*frames: pd.DataFrame) -> pd.DataFrame:

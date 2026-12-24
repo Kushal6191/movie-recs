@@ -5,6 +5,6 @@ chrono_60_10_30,"T3 best model by validation vs better baseline, all users",all,
 chrono_70_10_20,"T1 ALS vs better baseline, all users",all,als,item_knn,287,0.256054,0.241713,0.059331,0.019647,0.108094,-0.009830,-0.020104,0.001893,not met
 chrono_70_10_20,"T2 ALS vs better baseline, warm users",warm,als,item_knn,95,0.136245,0.092920,0.466266,0.137927,0.988154,0.034033,0.003749,0.067353,met (strict)
 chrono_70_10_20,"T3 best model by validation vs better baseline, all users",all,als,item_knn,287,0.256054,0.241713,0.059331,0.019647,0.108094,-0.009830,-0.020104,0.001893,not met
-user_temporal,"T1 ALS vs better baseline, all users",all,als,item_knn,905,0.150126,0.155747,-0.036090,-0.091565,0.024561,-0.021196,-0.030808,-0.011202,not met
-user_temporal,"T2 ALS vs better baseline, warm users",warm,als,item_knn,905,0.150126,0.155747,-0.036090,-0.089770,0.021005,-0.021196,-0.030673,-0.011704,not met
-user_temporal,"T3 best model by validation vs better baseline, all users",all,pure_svd,item_knn,905,0.160655,0.155747,0.031509,-0.021690,0.092784,-0.010667,-0.019382,-0.001073,not met
+user_temporal,"T1 ALS vs better baseline, all users",all,als,item_knn,909,0.167953,0.163283,0.028597,-0.025038,0.088709,-0.011659,-0.021267,-0.001796,not met
+user_temporal,"T2 ALS vs better baseline, warm users",warm,als,item_knn,909,0.167953,0.163283,0.028597,-0.028372,0.087465,-0.011659,-0.021633,-0.001898,not met
+user_temporal,"T3 best model by validation vs better baseline, all users",all,als,item_knn,909,0.167953,0.163283,0.028597,-0.025038,0.088709,-0.011659,-0.021267,-0.001796,not met

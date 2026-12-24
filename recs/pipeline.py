@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from . import SEED
 from .als import ImplicitALS
 from .baselines import EASE, DemographicPopularity, ItemKNN, ItemMean, Popularity, PureSVD, Random
 from .data import Dims
@@ -20,16 +19,16 @@ from .split import Split, merge_history
 from . import metrics as M
 
 GRIDS: dict[str, dict[str, list]] = {
-    "item_mean": {"damping": [1, 5, 10, 25, 50]},
-    "item_knn": {"k": [20, 50, 100, 200], "shrinkage": [0, 10, 50]},
-    "pure_svd": {"factors": [10, 20, 50, 100]},
-    "als": {"factors": [16, 32, 64], "reg": [1, 10, 50], "alpha": [5, 20, 60]},
+    "item_mean": {"damping": [1, 5, 10, 25, 50, 100, 200]},
+    "item_knn": {"k": [10, 20, 50, 100, 200, 400, 800], "shrinkage": [0, 10, 50]},
+    "pure_svd": {"factors": [5, 10, 20, 50, 100]},
+    "als": {"factors": [8, 16, 32, 64], "reg": [1, 10, 50, 200], "alpha": [1, 5, 20, 60]},
     "ease": {"reg": [10, 100, 500, 1000, 3000]},
-    "biased_mf": {"factors": [8, 16, 32], "reg": [5, 10, 20]},
+    "biased_mf": {"factors": [8, 16, 32], "reg": [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2]},
 }
 BETAS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
 BETA_TOLERANCE = 0.95
-DEMO_SHRINKAGE = [5, 20, 100, 500]
+DEMO_SHRINKAGE = [5, 20, 100, 500, 2000]
 ALS_ITERATIONS = 15
 BIAS_DAMPING = 10.0
 

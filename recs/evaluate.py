@@ -13,7 +13,7 @@ from .interactions import Interactions
 K = 10
 REL_THRESHOLD = 4
 TIER_NAMES = ("head", "mid", "tail")
-SEGMENT_BINS = ((0, 0), (1, 4), (5, 19), (20, 49), (50, 10**9))
+SEGMENT_BINS = ((0, 0), (1, 19), (20, 49), (50, 10**9))
 
 
 def segment_masks(hist_n: np.ndarray) -> dict[str, np.ndarray]:

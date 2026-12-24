@@ -9,19 +9,19 @@ import numpy as np
 import pandas as pd
 
 from . import plots
-from .data import RAW_DIR, dims, load_items, load_ratings, load_users
-from .evaluate import SEGMENT_BINS, bin_label, segment_masks
-from .pipeline import TestResult, Tuned, als_ablations, final_test, tune
-from .split import Split, boundary_ties, check_no_leakage, chronological_split, user_temporal_split
-from .tables import (SEGMENTS, all_segments, best_challenger, comparison_table, data_summary_row, ranking_table,
-                     rating_table, target_rows, tier_table)
+from .data import RAW_DIR, dims, load_ratings, load_users
+from .evaluate import SEGMENT_BINS, bin_label
+from .pipeline import als_ablations, final_test, tune
+from .split import Split, boundary_ties, check_no_leakage, chronological_split, tied_share, user_temporal_split
+from .tables import (all_segments, best_challenger, comparison_table, data_summary_row, ranking_table,
+                     rating_table, target_rows, tier_table, pairwise_als_table)
 
 PRIMARY = "chrono_60_10_30"
 SENSITIVITY = "chrono_70_10_20"
 SECONDARY = "user_temporal"
 OUT_FILES = (
     "data_summary.csv", "tuning.csv", "ablation_als.csv", "metrics.csv", "rmse.csv", "item_tiers.csv",
-    "vs_popularity.csv", "targets.csv", "chosen_settings.json", "report.md", "readme_blocks.md",
+    "vs_popularity.csv", "als_vs_others.csv", "targets.csv", "chosen_settings.json", "report.md", "readme_blocks.md",
     "ndcg_segments.svg", "ndcg_user_temporal.svg", "accuracy_vs_coverage.svg", "ndcg_by_history.svg",
     "hit_rate_by_tier.svg", "ablation_als.svg",
 )
@@ -47,22 +47,27 @@ def build(out_dir: Path, raw_dir: Path = RAW_DIR, log=print) -> dict:
     d = dims(ratings)
     splits = make_splits(ratings)
 
-    tuned: dict[str, Tuned] = {}
-    results: dict[str, TestResult] = {}
-    for name, sp in splits.items():
-        log(f"{name}: tuning on validation ({sp.sizes()})")
-        tuned[name] = tune(sp, d, users, log=log)
-        log(f"{name}: evaluating the test period once")
-        results[name] = final_test(sp, d, users, tuned[name])
-    log("ALS ablations on validation")
-    ablation = als_ablations(splits[PRIMARY], d, tuned[PRIMARY])
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing as mp
+
+    jobs = [(name, sp, d, users, name == PRIMARY) for name, sp in splits.items()]
+    log("tuning on validation, then scoring the test period once per protocol")
+    with ProcessPoolExecutor(max_workers=min(3, len(jobs)), mp_context=mp.get_context("spawn")) as pool:
+        outs = list(pool.map(_run_protocol, jobs))
+    tuned = {o[0]: o[1] for o in outs}
+    results = {o[0]: o[2] for o in outs}
+    ablation = next(o[3] for o in outs if o[3] is not None)
+    for name in splits:
+        log(f"  {name}: baseline on validation = {tuned[name].baseline}, beta = {tuned[name].beta}, params = {tuned[name].params}")
 
     summary = pd.DataFrame([data_summary_row(results[n], tuned[n], n, d.n_users, d.n_items) for n in splits])
     summary["boundary_tie_users"] = [boundary_ties(splits[n]) for n in splits]
+    summary["share_ratings_tied_with_same_user"] = tied_share(ratings)
     metrics = pd.concat([ranking_table(results[n], n) for n in splits], ignore_index=True)
     rmse = pd.concat([rating_table(results[n], n) for n in splits], ignore_index=True)
     tiers = pd.concat([tier_table(results[n], n) for n in splits], ignore_index=True)
     vs_pop = pd.concat([comparison_table(results[n], n) for n in splits], ignore_index=True)
+    vs_als = pd.concat([pairwise_als_table(results[n], n) for n in splits], ignore_index=True)
     tuning = pd.concat([tuned[n].log for n in splits], ignore_index=True)
 
     targets = []
@@ -81,7 +86,7 @@ def build(out_dir: Path, raw_dir: Path = RAW_DIR, log=print) -> dict:
         df.to_csv(out_dir / name, index=False, float_format="%.6f")
 
     for df, name in ((summary, "data_summary.csv"), (tuning, "tuning.csv"), (ablation, "ablation_als.csv"), (metrics, "metrics.csv"),
-                     (rmse, "rmse.csv"), (tiers, "item_tiers.csv"), (vs_pop, "vs_popularity.csv"), (targets, "targets.csv")):
+                     (rmse, "rmse.csv"), (tiers, "item_tiers.csv"), (vs_pop, "vs_popularity.csv"), (vs_als, "als_vs_others.csv"), (targets, "targets.csv")):
         write_csv(df, name)
     (out_dir / "chosen_settings.json").write_text(json.dumps(chosen, indent=2, sort_keys=True, default=_jsonable) + "\n")
 
@@ -90,7 +95,7 @@ def build(out_dir: Path, raw_dir: Path = RAW_DIR, log=print) -> dict:
     ns = {k: int(v.sum()) for k, v in segs_a.items()}
     (out_dir / "ndcg_segments.svg").write_text(plots.ndcg_segments(metrics, PRIMARY, ns))
     ref_b = next(iter(results[SECONDARY].rank.values()))
-    (out_dir / "ndcg_user_temporal.svg").write_text(plots.single_panel(metrics, SECONDARY, "all", "Test NDCG@10, per-user temporal holdout (secondary protocol)", len(ref_b.users)))
+    (out_dir / "ndcg_user_temporal.svg").write_text(plots.single_panel(metrics, SECONDARY, "all", "Test NDCG@10, per-user holdout with random tie-break (secondary protocol B)", len(ref_b.users)))
     beta_sweep = tuning[(tuning.protocol == PRIMARY) & (tuning.model == "als_poppen")].copy()
     beta_sweep["beta"] = [json.loads(p)["beta"] for p in beta_sweep.params]
     (out_dir / "accuracy_vs_coverage.svg").write_text(plots.accuracy_vs_coverage(metrics, PRIMARY, beta_sweep))
@@ -102,10 +107,22 @@ def build(out_dir: Path, raw_dir: Path = RAW_DIR, log=print) -> dict:
 
     from .markdown import readme_blocks, report_md
 
-    (out_dir / "readme_blocks.md").write_text(readme_blocks(metrics, rmse, summary, tiers, targets, tuned))
+    (out_dir / "readme_blocks.md").write_text(readme_blocks(metrics, rmse, summary, tiers, targets, vs_pop, tuning, ablation, vs_als))
     (out_dir / "report.md").write_text(report_md(summary, tuned, metrics, rmse, tiers, vs_pop, targets, ablation, tuning))
     return {"summary": summary, "metrics": metrics, "rmse": rmse, "tiers": tiers, "vs_pop": vs_pop, "targets": targets,
             "ablation": ablation, "tuned": tuned, "results": results, "splits": splits}
+
+
+def _run_protocol(job):
+    """One worker: tune on validation, evaluate test once, and (primary protocol only) run the validation ablations."""
+    from threadpoolctl import threadpool_limits
+
+    name, sp, d, users, with_ablation = job
+    with threadpool_limits(limits=1):
+        t = tune(sp, d, users, log=lambda *a: None)
+        r = final_test(sp, d, users, t)
+        abl = als_ablations(sp, d, t) if with_ablation else None
+    return name, t, r, abl
 
 
 def _jsonable(o):
