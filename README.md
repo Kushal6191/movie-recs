@@ -266,4 +266,4 @@ CI (`.github/workflows/ci.yml`) fetches the data with checksum verification, run
 
 Python 3.11+, NumPy, SciPy, pandas, scikit-learn (TruncatedSVD), Streamlit and pytest, with GitHub Actions running the tests and the regeneration check.
 
-MIT License (code). Author: Kushal Ankush Swaraj. MovieLens data: see `data/PROVENANCE.md`.
+MIT License (code). Author: Kushal Swaraj Ankush. MovieLens data: see `data/PROVENANCE.md`.

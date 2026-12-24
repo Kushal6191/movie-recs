@@ -3,5 +3,5 @@ name = "movie-recs"
 version = "1.0.0"
 description = "Movie recommendation on MovieLens 100K: popularity, item-kNN and matrix-factorization baselines with time-aware evaluation and bootstrap intervals"
 requires-python = ">=3.11"
-authors = [{ name = "Kushal Ankush Swaraj" }]
+authors = [{ name = "Kushal Swaraj Ankush" }]
 license = { text = "MIT" }

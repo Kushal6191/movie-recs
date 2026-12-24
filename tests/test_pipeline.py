@@ -205,7 +205,7 @@ def test_real_files_match_pinned_checksums():
 
 def test_license_and_gitignore():
     lic = (ROOT / "LICENSE").read_text()
-    assert lic.startswith("MIT License") and "Copyright (c) 2026 Kushal Ankush Swaraj" in lic
+    assert lic.startswith("MIT License") and "Copyright (c) 2026 Kushal Swaraj Ankush" in lic
 
 
 @pytest.mark.slow
