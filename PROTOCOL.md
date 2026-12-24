@@ -107,9 +107,11 @@ exploratory in that sense and the README reports both runs.
    under-tuned relative to the factorization models. Item-mean damping adds 100, 200; item-kNN k becomes 10, 20, 50,
    100, 200, 400, 800; PureSVD factors add 5; ALS factors add 8, reg adds 200, alpha adds 1; demographic shrinkage
    adds 2000. The selection rule (best validation NDCG@10) did not change and test data was not used to pick any value.
-3. **Added after the fact, exploratory only:** the router "ALS + demographic cold start" and the stand-alone
-   demographic-popularity model were in the declared model list, but the comparison of those against popularity was
-   not a declared success criterion. It is reported as exploratory.
+3. **Added after the fact, exploratory only:** the stand-alone demographic-popularity model was named in the
+   declared model list as a cold-start model, but the router "ALS for users with history, demographic popularity
+   for users without" was not in the original declared list, and neither comparison against popularity was a
+   declared success criterion. (An earlier version of this paragraph said the router was declared; that was wrong
+   and is corrected here.) Both are reported as exploratory.
 4. **Protocol B tie-breaking.** After the first run I found that 75.8% of all ratings share their timestamp with
    another rating by the same user, and that for 500 of 943 users the last history rating and the first test rating
    carry the same timestamp. The first run broke those ties by item id. Item ids correlate with release date, so that
@@ -117,3 +119,48 @@ exploratory in that sense and the README reports both runs.
    row order and item id). Protocol B is therefore a per-user hold-out that is time-ordered only as far as the
    timestamps allow, and is described that way in the README. Protocol A is not affected: its cut points never
    separate equal timestamps.
+
+## Amendments after an independent review of the final run (2026-12-24)
+
+An external review of the amended run raised the points below. Each was reproduced or refuted first; the confirmed
+ones were fixed and every figure was regenerated. All of these changes were made after test-period numbers were
+visible, so **the final results are an amended, exploratory experiment**. Only `results/first_run/` is the original
+frozen experiment, and even that run is not an untouched confirmation: confirming any finding needs a dataset that
+has not been looked at. The test period was therefore **not** evaluated once: it was evaluated at least twice, and
+several choices changed between the evaluations.
+
+5. **Beta rule uses warm users.** Overall validation NDCG hid the loss for users with history. Beta is now the
+   largest grid value whose validation NDCG@10 *over users with history* is at least 95% of beta = 0. The popularity
+   penalty table reports accuracy, coverage and novelty overall and by segment with paired intervals.
+6. **Non-personalised models are evaluated directly.** Item mean and biased MF were previously overwritten by the
+   popularity fallback for cold users, so their cold-user rows equalled popularity. They are now ranked for every
+   user without a fallback.
+7. **Explicit MF.** The default `BiasedMF` regularization (10.0) collapsed to the bias model; the default is now 0.1.
+   Ranking scores are no longer clipped to [1, 5] (clipping created ties); predictions for RMSE still are. Two
+   explicit configurations are reported: the RMSE-selected one and the validation-NDCG-selected one
+   (`biased_mf_ndcg`).
+8. **T3 defined.** T3 is the eligible model with the best *validation* NDCG@10. Eligible: item mean, PureSVD, ALS,
+   EASE, ALS with popularity penalty, NDCG-selected biased MF (popularity, item-kNN and the demographic routers are
+   baselines or exploratory rows). The original wording "the best of all models" was ambiguous; the implementation
+   always used validation. The best eligible model *on test* is added as a descriptive row (D1), not a criterion.
+9. **Serving policies and missing demographics.** Four policies are compared with paired differences: global
+   popularity; ALS plus popularity for cold users; popularity plus demographic cold start; ALS plus demographic cold
+   start. Age and gender are assumed to be available at serving time; a variant with demographics missing for a
+   random half of the users (seed 4242, global share used for them) is reported.
+10. **Evaluation population.** Coverage@10 is computed over every user with a held-out rating, not only users with an
+   eligible positive. An eligibility waterfall, a sensitivity table (mid/tail positives only; off-catalog positives
+   counted as unreachable; buckets by number of positives) and per-user paired outcomes are published.
+11. **Bootstrap.** 10,000 resamples (was 2,000). The resample matrix is a function of the set of users alone, so
+   identical populations get identical resamples in every table (T1 and T2 of protocol B previously had different
+   intervals for the same users). Resamples with a zero denominator are NaN and dropped, and are counted.
+   Intervals are conditional on the fitted models (sampling uncertainty over users); they do not include
+   variation from re-fitting, re-tuning or re-splitting.
+12. **Forward chaining (added post hoc).** Over the protocol A test period, six consecutive windows with equal
+   rating counts; before each window every model is refitted on all earlier ratings with the validation-tuned
+   settings. Results are reported by number of prior ratings. The protocol A snapshot keeps users cold for the whole
+   test period; this removes that artefact.
+13. **Protocol B robustness (added post hoc).** Protocol B is renamed "per-user holdout with randomised timestamp
+   ties" (it uses other users' future ratings and is not a deployment simulation). The tuned settings are re-evaluated
+   on six tie-break seeds and on a split that keeps each user's timestamp group whole.
+14. **Leakage checks and `rank_eval` guards.** The checker now verifies train <= validation <= test per user, rejects
+   empty partitions and rejects users with fewer than k recommendable items.

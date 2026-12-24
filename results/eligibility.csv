@@ -1,0 +1,25 @@
+protocol,unit,stage,all,cold,sparse,established
+chrono_60_10_30,users,users with any held-out rating,401,269,7,125
+chrono_60_10_30,users,... with at least one positive (rating 4 or 5),393,269,7,117
+chrono_60_10_30,users,... with at least one eligible positive (item in catalog): scored,390,269,7,114
+chrono_60_10_30,users,... positives all off catalog: not scored,3,0,0,3
+chrono_60_10_30,users,... no positive at all: not scored,8,0,0,8
+chrono_60_10_30,ratings,held-out ratings,29999,25860,137,4002
+chrono_60_10_30,ratings,positive held-out ratings,16406,14087,83,2236
+chrono_60_10_30,ratings,positives on off-catalog items (unreachable),281,191,1,89
+chrono_70_10_20,users,users with any held-out rating,301,192,5,104
+chrono_70_10_20,users,... with at least one positive (rating 4 or 5),290,192,5,93
+chrono_70_10_20,users,... with at least one eligible positive (item in catalog): scored,287,192,5,90
+chrono_70_10_20,users,... positives all off catalog: not scored,3,0,0,3
+chrono_70_10_20,users,... no positive at all: not scored,11,0,0,11
+chrono_70_10_20,ratings,held-out ratings,19997,17048,197,2752
+chrono_70_10_20,ratings,positive held-out ratings,11303,9691,103,1509
+chrono_70_10_20,ratings,positives on off-catalog items (unreachable),95,54,1,40
+user_temporal,users,users with any held-out rating,943,0,121,822
+user_temporal,users,... with at least one positive (rating 4 or 5),910,0,104,806
+user_temporal,users,... with at least one eligible positive (item in catalog): scored,909,0,104,805
+user_temporal,users,... positives all off catalog: not scored,1,0,0,1
+user_temporal,users,... no positive at all: not scored,33,0,17,16
+user_temporal,ratings,held-out ratings,20000,0,526,19474
+user_temporal,ratings,positive held-out ratings,9569,0,294,9275
+user_temporal,ratings,positives on off-catalog items (unreachable),17,0,0,17

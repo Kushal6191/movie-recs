@@ -1,0 +1,121 @@
+protocol,variant,model,n_users,ndcg10,ci_low,ci_high
+chrono_60_10_30,main (eligible positives),popularity,390,0.262273,0.239566,0.286338
+chrono_60_10_30,main (eligible positives),item_knn,390,0.264838,0.241115,0.289385
+chrono_60_10_30,main (eligible positives),pure_svd,390,0.272118,0.248885,0.295971
+chrono_60_10_30,main (eligible positives),als,390,0.275655,0.251735,0.300097
+chrono_60_10_30,main (eligible positives),ease,390,0.271998,0.248363,0.296358
+chrono_60_10_30,main (eligible positives),als_poppen,390,0.268158,0.245177,0.292052
+chrono_60_10_30,main (eligible positives),als_demo,390,0.291504,0.266934,0.317056
+chrono_60_10_30,positives on mid and tail items only,popularity,366,0.000000,0.000000,0.000000
+chrono_60_10_30,positives on mid and tail items only,item_knn,366,0.000000,0.000000,0.000000
+chrono_60_10_30,positives on mid and tail items only,pure_svd,366,0.000913,0.000000,0.002738
+chrono_60_10_30,positives on mid and tail items only,als,366,0.001035,0.000000,0.002931
+chrono_60_10_30,positives on mid and tail items only,ease,366,0.000894,0.000000,0.002382
+chrono_60_10_30,positives on mid and tail items only,als_poppen,366,0.003713,0.000661,0.007790
+chrono_60_10_30,positives on mid and tail items only,als_demo,366,0.001035,0.000000,0.002931
+chrono_60_10_30,off-catalog positives counted as unreachable,popularity,393,0.259926,0.235969,0.283661
+chrono_60_10_30,off-catalog positives counted as unreachable,item_knn,393,0.262440,0.237932,0.286997
+chrono_60_10_30,off-catalog positives counted as unreachable,pure_svd,393,0.269594,0.245340,0.293821
+chrono_60_10_30,off-catalog positives counted as unreachable,als,393,0.273121,0.248230,0.297769
+chrono_60_10_30,off-catalog positives counted as unreachable,ease,393,0.269393,0.244722,0.294078
+chrono_60_10_30,off-catalog positives counted as unreachable,als_poppen,393,0.265811,0.241481,0.289853
+chrono_60_10_30,off-catalog positives counted as unreachable,als_demo,393,0.288868,0.263704,0.314816
+chrono_60_10_30,1-2 eligible positives,popularity,27,0.031457,0.000000,0.086282
+chrono_60_10_30,1-2 eligible positives,item_knn,27,0.006836,0.000000,0.020508
+chrono_60_10_30,1-2 eligible positives,pure_svd,27,0.028299,0.000000,0.075116
+chrono_60_10_30,1-2 eligible positives,als,27,0.058935,0.000000,0.147337
+chrono_60_10_30,1-2 eligible positives,ease,27,0.051365,0.000000,0.139767
+chrono_60_10_30,1-2 eligible positives,als_poppen,27,0.024736,0.000000,0.065423
+chrono_60_10_30,1-2 eligible positives,als_demo,27,0.058935,0.000000,0.147337
+chrono_60_10_30,3-9 eligible positives,popularity,69,0.073539,0.048196,0.103486
+chrono_60_10_30,3-9 eligible positives,item_knn,69,0.068457,0.043779,0.096389
+chrono_60_10_30,3-9 eligible positives,pure_svd,69,0.097997,0.069714,0.127918
+chrono_60_10_30,3-9 eligible positives,als,69,0.103530,0.073941,0.136499
+chrono_60_10_30,3-9 eligible positives,ease,69,0.101798,0.072603,0.133028
+chrono_60_10_30,3-9 eligible positives,als_poppen,69,0.096989,0.066176,0.131838
+chrono_60_10_30,3-9 eligible positives,als_demo,69,0.107241,0.076598,0.141152
+chrono_60_10_30,10+ eligible positives,popularity,294,0.327765,0.302535,0.354058
+chrono_60_10_30,10+ eligible positives,item_knn,294,0.334621,0.308404,0.362127
+chrono_60_10_30,10+ eligible positives,pure_svd,294,0.335375,0.309382,0.362829
+chrono_60_10_30,10+ eligible positives,als,294,0.335955,0.309672,0.363477
+chrono_60_10_30,10+ eligible positives,ease,294,0.332205,0.306066,0.359847
+chrono_60_10_30,10+ eligible positives,als_poppen,294,0.330686,0.304794,0.357760
+chrono_60_10_30,10+ eligible positives,als_demo,294,0.356107,0.329211,0.384345
+chrono_70_10_20,main (eligible positives),popularity,287,0.256947,0.230281,0.283584
+chrono_70_10_20,main (eligible positives),item_knn,287,0.241713,0.214134,0.268738
+chrono_70_10_20,main (eligible positives),pure_svd,287,0.258644,0.231194,0.286101
+chrono_70_10_20,main (eligible positives),als,287,0.256054,0.228312,0.283921
+chrono_70_10_20,main (eligible positives),ease,287,0.259744,0.231646,0.287846
+chrono_70_10_20,main (eligible positives),als_poppen,287,0.256054,0.228312,0.283921
+chrono_70_10_20,main (eligible positives),als_demo,287,0.276739,0.247472,0.305501
+chrono_70_10_20,positives on mid and tail items only,popularity,265,0.000000,0.000000,0.000000
+chrono_70_10_20,positives on mid and tail items only,item_knn,265,0.001857,0.000000,0.004322
+chrono_70_10_20,positives on mid and tail items only,pure_svd,265,0.001278,0.000000,0.003633
+chrono_70_10_20,positives on mid and tail items only,als,265,0.002699,0.000370,0.006393
+chrono_70_10_20,positives on mid and tail items only,ease,265,0.000644,0.000000,0.001691
+chrono_70_10_20,positives on mid and tail items only,als_poppen,265,0.002699,0.000370,0.006393
+chrono_70_10_20,positives on mid and tail items only,als_demo,265,0.002699,0.000370,0.006393
+chrono_70_10_20,off-catalog positives counted as unreachable,popularity,290,0.254018,0.227027,0.281196
+chrono_70_10_20,off-catalog positives counted as unreachable,item_knn,290,0.238853,0.211798,0.266584
+chrono_70_10_20,off-catalog positives counted as unreachable,pure_svd,290,0.255422,0.228146,0.283241
+chrono_70_10_20,off-catalog positives counted as unreachable,als,290,0.253038,0.225606,0.281373
+chrono_70_10_20,off-catalog positives counted as unreachable,ease,290,0.256308,0.228394,0.284900
+chrono_70_10_20,off-catalog positives counted as unreachable,als_poppen,290,0.253038,0.225606,0.281373
+chrono_70_10_20,off-catalog positives counted as unreachable,als_demo,290,0.273515,0.244829,0.303277
+chrono_70_10_20,1-2 eligible positives,popularity,28,0.045066,0.000000,0.112666
+chrono_70_10_20,1-2 eligible positives,item_knn,28,0.020146,0.000000,0.054108
+chrono_70_10_20,1-2 eligible positives,pure_svd,28,0.044150,0.000000,0.103032
+chrono_70_10_20,1-2 eligible positives,als,28,0.056830,0.006908,0.142075
+chrono_70_10_20,1-2 eligible positives,ease,28,0.076425,0.006908,0.171663
+chrono_70_10_20,1-2 eligible positives,als_poppen,28,0.056830,0.006908,0.142075
+chrono_70_10_20,1-2 eligible positives,als_demo,28,0.056830,0.006908,0.142075
+chrono_70_10_20,3-9 eligible positives,popularity,46,0.082926,0.049010,0.125499
+chrono_70_10_20,3-9 eligible positives,item_knn,46,0.046238,0.024943,0.069719
+chrono_70_10_20,3-9 eligible positives,pure_svd,46,0.062263,0.037010,0.089837
+chrono_70_10_20,3-9 eligible positives,als,46,0.055511,0.031669,0.082257
+chrono_70_10_20,3-9 eligible positives,ease,46,0.070524,0.045756,0.096112
+chrono_70_10_20,3-9 eligible positives,als_poppen,46,0.055511,0.031669,0.082257
+chrono_70_10_20,3-9 eligible positives,als_demo,46,0.059795,0.034275,0.088043
+chrono_70_10_20,10+ eligible positives,popularity,213,0.322382,0.292292,0.352790
+chrono_70_10_20,10+ eligible positives,item_knn,213,0.313054,0.282095,0.344154
+chrono_70_10_20,10+ eligible positives,pure_svd,213,0.329251,0.297717,0.360354
+chrono_70_10_20,10+ eligible positives,als,213,0.325553,0.294733,0.356536
+chrono_70_10_20,10+ eligible positives,ease,213,0.324707,0.292580,0.356691
+chrono_70_10_20,10+ eligible positives,als_poppen,213,0.325553,0.294733,0.356536
+chrono_70_10_20,10+ eligible positives,als_demo,213,0.352500,0.320224,0.384948
+user_temporal,main (eligible positives),popularity,909,0.096830,0.087038,0.106865
+user_temporal,main (eligible positives),item_knn,909,0.163283,0.150682,0.176358
+user_temporal,main (eligible positives),pure_svd,909,0.172463,0.159461,0.186164
+user_temporal,main (eligible positives),als,909,0.167953,0.155672,0.180717
+user_temporal,main (eligible positives),ease,909,0.170172,0.156985,0.183939
+user_temporal,main (eligible positives),als_poppen,909,0.162120,0.150048,0.174742
+user_temporal,positives on mid and tail items only,popularity,723,0.000000,0.000000,0.000000
+user_temporal,positives on mid and tail items only,item_knn,723,0.002824,0.000968,0.005146
+user_temporal,positives on mid and tail items only,pure_svd,723,0.006292,0.003903,0.008944
+user_temporal,positives on mid and tail items only,als,723,0.013674,0.009824,0.017991
+user_temporal,positives on mid and tail items only,ease,723,0.003213,0.001127,0.005761
+user_temporal,positives on mid and tail items only,als_poppen,723,0.021519,0.016278,0.027243
+user_temporal,off-catalog positives counted as unreachable,popularity,910,0.096723,0.087047,0.106870
+user_temporal,off-catalog positives counted as unreachable,item_knn,910,0.163050,0.150420,0.175683
+user_temporal,off-catalog positives counted as unreachable,pure_svd,910,0.172217,0.159218,0.185394
+user_temporal,off-catalog positives counted as unreachable,als,910,0.167708,0.155079,0.180169
+user_temporal,off-catalog positives counted as unreachable,ease,910,0.169931,0.156665,0.183273
+user_temporal,off-catalog positives counted as unreachable,als_poppen,910,0.161885,0.149590,0.174333
+user_temporal,1-2 eligible positives,popularity,127,0.036594,0.015519,0.062257
+user_temporal,1-2 eligible positives,item_knn,127,0.131628,0.095333,0.169486
+user_temporal,1-2 eligible positives,pure_svd,127,0.132639,0.093064,0.176049
+user_temporal,1-2 eligible positives,als,127,0.147608,0.109236,0.188595
+user_temporal,1-2 eligible positives,ease,127,0.129274,0.091333,0.169696
+user_temporal,1-2 eligible positives,als_poppen,127,0.151442,0.113035,0.192762
+user_temporal,3-9 eligible positives,popularity,404,0.076073,0.062788,0.089577
+user_temporal,3-9 eligible positives,item_knn,404,0.127154,0.110410,0.144081
+user_temporal,3-9 eligible positives,pure_svd,404,0.137543,0.120727,0.154357
+user_temporal,3-9 eligible positives,als,404,0.140476,0.123339,0.157586
+user_temporal,3-9 eligible positives,ease,404,0.132378,0.115308,0.149282
+user_temporal,3-9 eligible positives,als_poppen,404,0.134703,0.118276,0.151640
+user_temporal,10+ eligible positives,popularity,378,0.139253,0.123227,0.155521
+user_temporal,10+ eligible positives,item_knn,378,0.212533,0.192495,0.232651
+user_temporal,10+ eligible positives,pure_svd,378,0.223165,0.202221,0.244342
+user_temporal,10+ eligible positives,als,378,0.204154,0.184862,0.223302
+user_temporal,10+ eligible positives,ease,378,0.224306,0.202703,0.246099
+user_temporal,10+ eligible positives,als_poppen,378,0.195011,0.176409,0.213573

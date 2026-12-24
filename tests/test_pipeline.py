@@ -90,12 +90,12 @@ def test_metric_intervals_are_ordered_and_values_are_in_range():
 def test_targets_verdicts_follow_the_declared_rule():
     need_outputs()
     t = pd.read_csv(RESULTS / "targets.csv")
-    assert len(t) == 9 and set(t.protocol) == {PRIMARY, SENSITIVITY, SECONDARY}
+    assert len(t) == 12 and set(t.protocol) == {PRIMARY, SENSITIVITY, SECONDARY}
     for r in t.itertuples():
         ratio = r.ndcg10_challenger / r.ndcg10_baseline
         assert ratio == pytest.approx(1 + r.relative_improvement, abs=1e-4)
         want = "met (strict)" if r.margin_ci_low > 0 else ("met on point estimate only" if ratio >= 1.10 else "not met")
-        assert r.verdict == want
+        assert r.verdict == ("descriptive only" if r.criterion.startswith("D1") else want)
 
 
 def test_chosen_settings_are_inside_the_declared_grids():

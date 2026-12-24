@@ -95,7 +95,8 @@ def test_rating_eval_per_user_sse_by_hand():
     ev = rating_eval(model, hist, target)
     assert ev.users.tolist() == [0, 2]
     assert ev.sse[0] == pytest.approx((5 - mu) ** 2 + (1 - mu) ** 2) and ev.n.tolist() == [2.0, 1.0]
-    assert ev.covered.tolist() == [1.0, 0.0]  # (0,0) known user+item; (0,2) unseen item; (2,1) unseen user
+    # (0,0) known user+item; (0,2) unseen item; (2,1) unseen user
+    assert ev.n_user_known.tolist() == [2.0, 0.0] and ev.n_item_known.tolist() == [1.0, 1.0] and ev.n_both_known.tolist() == [1.0, 0.0]
 
 
 def test_bootstrap_is_deterministic_and_paired():

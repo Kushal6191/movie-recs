@@ -10,13 +10,14 @@ LABELS = {
     "random": "Random", "popularity": "Popularity", "item_mean": "Item mean rating", "item_knn": "Item-kNN",
     "pure_svd": "PureSVD", "als": "Implicit ALS", "ease": "EASE", "biased_mf": "Biased MF (ratings)",
     "als_poppen": "ALS + popularity penalty", "demographic_popularity": "Demographic popularity", "als_demo": "ALS + demographic cold start",
+    "biased_mf_ndcg": "Biased MF (NDCG-selected)", "pop_demo": "Popularity + demographic cold start", "als_demo_missing50": "ALS + demographic (50% missing)",
 }
 FAMILY = {  # colour by role: baselines, latent-factor models, other
     "random": ORANGE, "popularity": ORANGE, "item_mean": ORANGE, "item_knn": ORANGE,
-    "pure_svd": BLUE, "als": BLUE, "biased_mf": BLUE, "als_poppen": BLUE, "ease": AQUA, "demographic_popularity": AQUA, "als_demo": BLUE,
+    "pure_svd": BLUE, "als": BLUE, "biased_mf": BLUE, "als_poppen": BLUE, "ease": AQUA, "demographic_popularity": AQUA, "als_demo": BLUE, "biased_mf_ndcg": BLUE, "pop_demo": AQUA, "als_demo_missing50": BLUE,
 }
-PROTO = {"chrono_60_10_30": "protocol A, chronological 60/10/30", "chrono_70_10_20": "protocol A', chronological 70/10/20", "user_temporal": "protocol B, per-user holdout, ties random"}
-MAIN_ORDER = ["random", "popularity", "item_mean", "item_knn", "pure_svd", "als", "ease", "biased_mf", "als_poppen"]
+PROTO = {"chrono_60_10_30": "protocol A, chronological 60/10/30", "chrono_70_10_20": "protocol A', chronological 70/10/20", "user_temporal": "protocol B, per-user holdout, randomised timestamp ties"}
+MAIN_ORDER = ["random", "popularity", "item_mean", "item_knn", "pure_svd", "als", "ease", "biased_mf", "biased_mf_ndcg", "als_poppen"]
 
 
 def _get(df: pd.DataFrame, **kw) -> pd.DataFrame:
@@ -47,7 +48,7 @@ def dot_panel(c: Canvas, df: pd.DataFrame, x0: float, y0: float, w: float, model
 def ndcg_segments(metrics: pd.DataFrame, protocol: str, ns: dict[str, int]) -> str:
     models = [m for m in MAIN_ORDER if m != "random"]
     segs = [("all", "All scored users"), ("cold", "Cold users (no history)"), ("warm", "Warm users (1+ ratings)")]
-    c = Canvas(980, 340, "NDCG@10 by user segment", "Dot and whisker chart of test NDCG@10 with 95% bootstrap intervals for each model in three user segments.")
+    c = Canvas(980, 372, "NDCG@10 by user segment", "Dot and whisker chart of test NDCG@10 with 95% bootstrap intervals for each model in three user segments.")
     c.text(20, 28, f"Test NDCG@10 with 95% bootstrap intervals over users ({PROTO[protocol]})", 14, INK, weight="bold")
     legend(c, 20, 50, [("Baselines", ORANGE), ("Latent-factor models", BLUE), ("EASE (linear autoencoder)", AQUA)], 190)
     df = metrics

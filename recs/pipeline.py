@@ -29,6 +29,7 @@ GRIDS: dict[str, dict[str, list]] = {
 BETAS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
 BETA_TOLERANCE = 0.95
 DEMO_SHRINKAGE = [5, 20, 100, 500, 2000]
+SEED_MISSING = 4242
 ALS_ITERATIONS = 15
 BIAS_DAMPING = 10.0
 
@@ -40,10 +41,15 @@ CONSTRUCTORS = {
     "ease": lambda p: EASE(**p),
     "biased_mf": lambda p: BiasedMF(iterations=ALS_ITERATIONS, damping=BIAS_DAMPING, **p),
 }
+CONSTRUCTORS["biased_mf_ndcg"] = CONSTRUCTORS["biased_mf"]  # same family, configuration chosen on validation NDCG@10
+GRID_OF = {"biased_mf_ndcg": "biased_mf"}
+NONPERSONAL = ("item_mean", "biased_mf", "biased_mf_ndcg")  # evaluated directly for every user: no popularity fallback
+T3_ELIGIBLE = ("item_mean", "pure_svd", "als", "ease", "als_poppen", "biased_mf_ndcg")  # models selected on validation NDCG@10
+DEMO_MISSING_FRACTION = 0.5
 
 
 def grid_points(name: str) -> list[dict]:
-    g = GRIDS[name]
+    g = GRIDS[GRID_OF.get(name, name)]
     return [dict(zip(g, v)) for v in itertools.product(*g.values())]
 
 
@@ -92,7 +98,7 @@ def tune(split: Split, dims: Dims, users: pd.DataFrame, log=print) -> Tuned:
         top, top_params = -1.0, None
         for p in grid_points(name):
             sc = CONSTRUCTORS[name](p).fit(hist).score_matrix()
-            ev = rank_eval(sc, hist, target, tiers, fallback=pop)
+            ev = rank_eval(sc, hist, target, tiers, fallback=None if name in NONPERSONAL else pop)
             n, r = val_ndcg(ev), float(M.recall_at_k(ev.hits, ev.n_rel).mean())
             record(name, p, n, r)
             if n > top:
@@ -101,29 +107,36 @@ def tune(split: Split, dims: Dims, users: pd.DataFrame, log=print) -> Tuned:
         log(f"  [{split.name}] {name}: val NDCG@10 {top:.4f} with {top_params}")
 
     # explicit model: pick by validation RMSE; its ranking quality is only reported
-    top_rmse, top_params = np.inf, None
+    top_rmse, top_params, top_nd, nd_params = np.inf, None, -1.0, None
     for p in grid_points("biased_mf"):
         m = CONSTRUCTORS["biased_mf"](p).fit(hist)
         re = rating_eval(m, hist, target)
         rm = M.rmse(re.sse.sum(), int(re.n.sum()))
-        ev = rank_eval(m.score_matrix(), hist, target, tiers, fallback=pop)
-        record("biased_mf", p, val_ndcg(ev), float(M.recall_at_k(ev.hits, ev.n_rel).mean()), {"val_rmse": rm})
+        ev = rank_eval(m.score_matrix(), hist, target, tiers, fallback=None)
+        nd = val_ndcg(ev)
+        record("biased_mf", p, nd, float(M.recall_at_k(ev.hits, ev.n_rel).mean()), {"val_rmse": rm})
         if rm < top_rmse:
             top_rmse, top_params = rm, p
-    best["biased_mf"] = top_params
+        if nd > top_nd:
+            top_nd, nd_params = nd, p
+    best["biased_mf"], best["biased_mf_ndcg"], val_scores["biased_mf_ndcg"] = top_params, nd_params, top_nd
     log(f"  [{split.name}] biased_mf: val RMSE {top_rmse:.4f} with {top_params}")
 
-    # popularity penalty on the tuned ALS: largest beta that keeps >= 95% of the beta=0 validation NDCG@10
+    # popularity penalty on the tuned ALS: largest beta that keeps >= 95% of the beta=0 validation NDCG@10 among
+    # users WITH history (cold users get the popularity ranking either way, so including them dilutes the cost)
     als_sc = CONSTRUCTORS["als"](best["als"]).fit(hist).score_matrix()
-    per_beta = []
+    per_beta, overall = [], []
     for b in BETAS:
         ev = rank_eval(popularity_penalty(als_sc, pop, b), hist, target, tiers, fallback=pop)
-        per_beta.append(val_ndcg(ev))
-        record("als_poppen", {"beta": b}, per_beta[-1], float(M.recall_at_k(ev.hits, ev.n_rel).mean()),
-               {"val_coverage10": float(len(np.unique(ev.top)) / hist.catalog.sum())})
+        warm = ev.hist_n >= 1
+        nd_warm = float(M.ndcg_at_k(ev.hits[warm], ev.n_rel[warm]).mean()) if warm.any() else val_ndcg(ev)
+        per_beta.append(nd_warm)
+        record("als_poppen", {"beta": b}, val_ndcg(ev), float(M.recall_at_k(ev.hits, ev.n_rel).mean()),
+               {"val_ndcg10_warm": nd_warm, "val_coverage10": float(len(np.unique(ev.serve_top)) / hist.catalog.sum())})
+        overall.append(val_ndcg(ev))
     ok = [b for b, v in zip(BETAS, per_beta) if v >= BETA_TOLERANCE * per_beta[0]]
     beta = max(ok)
-    val_scores["als_poppen"] = per_beta[BETAS.index(beta)]
+    val_scores["als_poppen"] = overall[BETAS.index(beta)]
 
     # demographic cold-start shrinkage: choose on the validation users with no history
     demo = None
@@ -157,6 +170,7 @@ class TestResult:
     off_catalog_relevant: int
     n_relevant: int
     models: dict = field(default_factory=dict)
+    target: pd.DataFrame = None
 
 
 RANK_MODELS = ("random", "popularity", "item_mean", "item_knn", "pure_svd", "als", "ease", "biased_mf", "als_poppen")
@@ -175,9 +189,12 @@ def final_test(split: Split, dims: Dims, users: pd.DataFrame, tuned: Tuned) -> T
 
     ev("random", Random().fit(hist).score_matrix(), fallback=None)
     ev("popularity", Popularity().fit(hist).score_matrix())
-    for name in ("item_mean", "item_knn", "pure_svd", "als", "ease", "biased_mf"):
-        models[name] = CONSTRUCTORS[name](tuned.params[name]).fit(hist)
-        ev(name, models[name].score_matrix())
+    for name in ("item_mean", "item_knn", "pure_svd", "als", "ease", "biased_mf", "biased_mf_ndcg"):
+        if name == "biased_mf_ndcg" and tuned.params[name] == tuned.params["biased_mf"]:
+            models[name] = models["biased_mf"]
+        else:
+            models[name] = CONSTRUCTORS[name](tuned.params[name]).fit(hist)
+        ev(name, models[name].score_matrix(), fallback=None if name in NONPERSONAL else pop)
     als_scores = models["als"].score_matrix()
     ev("als_poppen", popularity_penalty(als_scores, pop, tuned.beta))
     if tuned.demo_shrinkage is not None:
@@ -185,13 +202,20 @@ def final_test(split: Split, dims: Dims, users: pd.DataFrame, tuned: Tuned) -> T
         demo_scores = demo.score_matrix()
         ev("demographic_popularity", demo_scores, fallback=demo_scores)
         ev("als_demo", als_scores, fallback=demo_scores)
+        ev("pop_demo", Popularity().fit(hist).score_matrix(), fallback=demo_scores)
+        # demographics unavailable for a random half of the users: those users get the global share instead
+        miss = np.random.default_rng(SEED_MISSING).random(len(users)) < DEMO_MISSING_FRACTION
+        masked = users.copy()
+        masked.loc[miss, ["age", "gender"]] = np.nan
+        demo_m = DemographicPopularity(masked, tuned.demo_shrinkage).fit(hist).score_matrix()
+        ev("als_demo_missing50", als_scores, fallback=demo_m)
     rating: dict[str, RatingEval] = {}
     for name, m in (("global_mean", GlobalMean()), ("item_mean", MeanBy("item")), ("user_mean", MeanBy("user")), ("bias", BiasModel(BIAS_DAMPING))):
         rating[name] = rating_eval(m.fit(hist), hist, target)
     rating["biased_mf"] = rating_eval(models["biased_mf"], hist, target)
     _, off = relevant_matrix(target, hist.catalog, dims.n_users, dims.n_items)
     n_rel = int((target["rating"] >= 4).sum())
-    return TestResult(split, hist, tiers, rank, rating, off, n_rel, models)
+    return TestResult(split, hist, tiers, rank, rating, off, n_rel, models, target)
 
 
 ABLATION_SEEDS = [11, 12, 13, 14]
@@ -239,7 +263,7 @@ def als_ablations(split: Split, dims: Dims, tuned: Tuned) -> pd.DataFrame:
         rows.append({
             "protocol": split.name, "variant": variant, "setting": setting,
             "val_ndcg10": float(nd.mean()), "val_recall10": float(M.recall_at_k(ev.hits, ev.n_rel).mean()),
-            "catalog_coverage10": float(len(np.unique(ev.top)) / hist.catalog.sum()),
+            "catalog_coverage10": float(len(np.unique(ev.serve_top)) / hist.catalog.sum()),
             "delta_ndcg_vs_default": float((nd - ref_ndcg).mean()), "delta_ci_low": lo, "delta_ci_high": hi,
             "is_default": bool(variant == "default" or (variant in base and str(base[variant]) == setting)
                                or (variant == "iterations" and setting == str(ALS_ITERATIONS))),

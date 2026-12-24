@@ -149,15 +149,18 @@ class DemographicPopularity:
 
     def __init__(self, users: pd.DataFrame, shrinkage: float = 20.0):
         self.shrinkage = shrinkage
-        age = users["age"].to_numpy()
-        band = np.digitize(age, [25, 35, 50])  # <25, 25-34, 35-49, 50+
-        self.group = np.array([f"{g}{b}" for g, b in zip(users["gender"], band)])
+        age = users["age"].to_numpy(dtype=float)
+        band = np.digitize(np.nan_to_num(age, nan=-1), [25, 35, 50])  # <25, 25-34, 35-49, 50+
+        known = ~np.isnan(age) & users["gender"].notna().to_numpy()
+        self.group = np.array([f"{g}{b}" if ok else "unknown" for g, b, ok in zip(users["gender"], band, known)])
 
     def fit(self, inter: Interactions) -> "DemographicPopularity":
         self.n_users, self.n_items = inter.n_users, inter.n_items
         glob = inter.item_counts / inter.item_counts.sum()
-        self.group_scores: dict[str, np.ndarray] = {}
+        self.group_scores: dict[str, np.ndarray] = {"unknown": glob}  # missing demographics: the global share
         for g in np.unique(self.group):
+            if g == "unknown":
+                continue
             mask = np.isin(inter.users, np.flatnonzero(self.group == g))
             counts = np.bincount(inter.items[mask], minlength=inter.n_items).astype(float)
             self.group_scores[g] = (counts + self.shrinkage * glob) / (counts.sum() + self.shrinkage)

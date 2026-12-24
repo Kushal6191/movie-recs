@@ -32,7 +32,8 @@ class BiasModel:
         return np.clip(self.mu + self.b_u[users] + self.b_i[items], 1.0, 5.0)
 
     def score_matrix(self) -> np.ndarray:
-        return np.clip(self.mu + self.b_u[:, None] + self.b_i[None, :], 1.0, 5.0)
+        """Unclipped predictions: clipping to [1, 5] would create ties that the ranking then breaks by item index."""
+        return self.mu + self.b_u[:, None] + self.b_i[None, :]
 
 
 class GlobalMean:
@@ -69,7 +70,7 @@ class BiasedMF(BiasModel):
 
     name = "biased_mf"
 
-    def __init__(self, factors: int = 16, reg: float = 10.0, damping: float = 10.0, iterations: int = 15, seed: int = SEED):
+    def __init__(self, factors: int = 16, reg: float = 0.1, damping: float = 10.0, iterations: int = 15, seed: int = SEED):
         super().__init__(damping)
         self.factors, self.reg, self.iterations, self.seed = factors, reg, iterations, seed
 
@@ -103,5 +104,4 @@ class BiasedMF(BiasModel):
         return np.clip(raw, 1.0, 5.0)
 
     def score_matrix(self) -> np.ndarray:
-        raw = self.mu + self.b_u[:, None] + self.b_i[None, :] + self.user_f @ self.item_f.T
-        return np.clip(raw, 1.0, 5.0)
+        return self.mu + self.b_u[:, None] + self.b_i[None, :] + self.user_f @ self.item_f.T

@@ -1,10 +1,13 @@
-protocol,criterion,segment,challenger,baseline,n_users,ndcg10_challenger,ndcg10_baseline,relative_improvement,rel_ci_low,rel_ci_high,margin_mean,margin_ci_low,margin_ci_high,verdict
-chrono_60_10_30,"T1 ALS vs better baseline, all users",all,als,popularity,390,0.275655,0.262273,0.051024,0.015486,0.091515,-0.012845,-0.022574,-0.002244,not met
-chrono_60_10_30,"T2 ALS vs better baseline, warm users",warm,als,popularity,121,0.187119,0.143986,0.299559,0.077745,0.564892,0.028734,-0.003561,0.060310,met on point estimate only
-chrono_60_10_30,"T3 best model by validation vs better baseline, all users",all,ease,popularity,390,0.271998,0.262273,0.037079,-0.000024,0.075967,-0.016502,-0.026460,-0.006161,not met
-chrono_70_10_20,"T1 ALS vs better baseline, all users",all,als,item_knn,287,0.256054,0.241713,0.059331,0.019647,0.108094,-0.009830,-0.020104,0.001893,not met
-chrono_70_10_20,"T2 ALS vs better baseline, warm users",warm,als,item_knn,95,0.136245,0.092920,0.466266,0.137927,0.988154,0.034033,0.003749,0.067353,met (strict)
-chrono_70_10_20,"T3 best model by validation vs better baseline, all users",all,als,item_knn,287,0.256054,0.241713,0.059331,0.019647,0.108094,-0.009830,-0.020104,0.001893,not met
-user_temporal,"T1 ALS vs better baseline, all users",all,als,item_knn,909,0.167953,0.163283,0.028597,-0.025038,0.088709,-0.011659,-0.021267,-0.001796,not met
-user_temporal,"T2 ALS vs better baseline, warm users",warm,als,item_knn,909,0.167953,0.163283,0.028597,-0.028372,0.087465,-0.011659,-0.021633,-0.001898,not met
-user_temporal,"T3 best model by validation vs better baseline, all users",all,als,item_knn,909,0.167953,0.163283,0.028597,-0.025038,0.088709,-0.011659,-0.021267,-0.001796,not met
+protocol,criterion,segment,challenger,baseline,n_users,ndcg10_challenger,ndcg10_baseline,relative_improvement,rel_ci_low,rel_ci_high,margin_mean,margin_ci_low,margin_ci_high,invalid_resamples,verdict
+chrono_60_10_30,"T1 ALS vs better baseline, all users",all,als,popularity,390,0.275655,0.262273,0.051024,0.013593,0.092067,-0.012845,-0.023226,-0.002003,0,not met
+chrono_60_10_30,"T2 ALS vs better baseline, warm users",warm,als,popularity,121,0.187119,0.143986,0.299559,0.073509,0.571641,0.028734,-0.004140,0.060229,0,met on point estimate only
+chrono_60_10_30,"T3 best eligible model by validation vs better baseline, all users",all,ease,popularity,390,0.271998,0.262273,0.037079,0.000769,0.074893,-0.016502,-0.026599,-0.006429,0,not met
+chrono_60_10_30,"D1 best eligible model on test (descriptive only), all users",all,als,popularity,390,0.275655,0.262273,0.051024,0.013593,0.092067,-0.012845,-0.023226,-0.002003,0,descriptive only
+chrono_70_10_20,"T1 ALS vs better baseline, all users",all,als,item_knn,287,0.256054,0.241713,0.059331,0.018732,0.108870,-0.009830,-0.020307,0.002072,0,not met
+chrono_70_10_20,"T2 ALS vs better baseline, warm users",warm,als,item_knn,95,0.136245,0.092920,0.466266,0.142475,0.999167,0.034033,0.004316,0.068407,0,met (strict)
+chrono_70_10_20,"T3 best eligible model by validation vs better baseline, all users",all,als,item_knn,287,0.256054,0.241713,0.059331,0.018732,0.108870,-0.009830,-0.020307,0.002072,0,not met
+chrono_70_10_20,"D1 best eligible model on test (descriptive only), all users",all,ease,item_knn,287,0.259744,0.241713,0.074598,0.036699,0.123379,-0.006140,-0.015840,0.005568,0,descriptive only
+user_temporal,"T1 ALS vs better baseline, all users",all,als,item_knn,909,0.167953,0.163283,0.028597,-0.026801,0.087903,-0.011659,-0.021421,-0.001940,0,not met
+user_temporal,"T2 ALS vs better baseline, warm users",warm,als,item_knn,909,0.167953,0.163283,0.028597,-0.026801,0.087903,-0.011659,-0.021421,-0.001940,0,not met
+user_temporal,"T3 best eligible model by validation vs better baseline, all users",all,als,item_knn,909,0.167953,0.163283,0.028597,-0.026801,0.087903,-0.011659,-0.021421,-0.001940,0,not met
+user_temporal,"D1 best eligible model on test (descriptive only), all users",all,pure_svd,item_knn,909,0.172463,0.163283,0.056220,0.003048,0.112731,-0.007149,-0.016157,0.002041,0,descriptive only

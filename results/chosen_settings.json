@@ -1,6 +1,6 @@
 {
   "chrono_60_10_30": {
-    "beta": 0.4,
+    "beta": 0.2,
     "better_baseline_on_validation": "popularity",
     "demographic_shrinkage": 500,
     "params": {
@@ -12,6 +12,10 @@
       "biased_mf": {
         "factors": 32,
         "reg": 0.2
+      },
+      "biased_mf_ndcg": {
+        "factors": 32,
+        "reg": 0.1
       },
       "ease": {
         "reg": 500
@@ -29,17 +33,18 @@
     },
     "validation_ndcg10": {
       "als": 0.2252393259221922,
-      "als_poppen": 0.2141619474331953,
+      "als_poppen": 0.22538981606660588,
+      "biased_mf_ndcg": 0.1457730119441012,
       "ease": 0.22704405138085304,
       "item_knn": 0.22283742309032004,
-      "item_mean": 0.2128593117628413,
+      "item_mean": 0.18844467262272477,
       "popularity": 0.22290978187145571,
       "pure_svd": 0.2219902943294442,
       "random": 0.01613084268274423
     }
   },
   "chrono_70_10_20": {
-    "beta": 0.2,
+    "beta": 0.0,
     "better_baseline_on_validation": "item_knn",
     "demographic_shrinkage": 2000,
     "params": {
@@ -52,6 +57,10 @@
         "factors": 32,
         "reg": 0.1
       },
+      "biased_mf_ndcg": {
+        "factors": 16,
+        "reg": 0.2
+      },
       "ease": {
         "reg": 500
       },
@@ -60,7 +69,7 @@
         "shrinkage": 0
       },
       "item_mean": {
-        "damping": 200
+        "damping": 100
       },
       "pure_svd": {
         "factors": 10
@@ -68,10 +77,11 @@
     },
     "validation_ndcg10": {
       "als": 0.23088219383439595,
-      "als_poppen": 0.22030693318306602,
+      "als_poppen": 0.23088219383439595,
+      "biased_mf_ndcg": 0.17165392330628917,
       "ease": 0.22129649416699246,
       "item_knn": 0.21245994641599025,
-      "item_mean": 0.20946834418954063,
+      "item_mean": 0.21339833130874888,
       "popularity": 0.20228847657712498,
       "pure_svd": 0.21932621332474272,
       "random": 0.02108723454236598
@@ -88,6 +98,10 @@
         "reg": 10
       },
       "biased_mf": {
+        "factors": 16,
+        "reg": 0.2
+      },
+      "biased_mf_ndcg": {
         "factors": 16,
         "reg": 0.2
       },
@@ -108,6 +122,7 @@
     "validation_ndcg10": {
       "als": 0.12084648616655261,
       "als_poppen": 0.11862430665159705,
+      "biased_mf_ndcg": 0.030423840943052914,
       "ease": 0.1197620243357531,
       "item_knn": 0.12633139285732106,
       "item_mean": 0.05208520899586281,
