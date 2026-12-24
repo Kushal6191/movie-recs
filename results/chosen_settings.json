@@ -1,0 +1,119 @@
+{
+  "chrono_60_10_30": {
+    "beta": 0.4,
+    "better_baseline_on_validation": "popularity",
+    "demographic_shrinkage": 500,
+    "params": {
+      "als": {
+        "alpha": 5,
+        "factors": 16,
+        "reg": 50
+      },
+      "biased_mf": {
+        "factors": 8,
+        "reg": 5
+      },
+      "ease": {
+        "reg": 500
+      },
+      "item_knn": {
+        "k": 200,
+        "shrinkage": 0
+      },
+      "item_mean": {
+        "damping": 5
+      },
+      "pure_svd": {
+        "factors": 10
+      }
+    },
+    "validation_ndcg10": {
+      "als": 0.2252393259221922,
+      "als_poppen": 0.2141619474331953,
+      "ease": 0.22704405138085304,
+      "item_knn": 0.22207309166826722,
+      "item_mean": 0.2086085364679199,
+      "popularity": 0.22290978187145571,
+      "pure_svd": 0.2219902943294442,
+      "random": 0.01613084268274423
+    }
+  },
+  "chrono_70_10_20": {
+    "beta": 0.2,
+    "better_baseline_on_validation": "item_knn",
+    "demographic_shrinkage": 5,
+    "params": {
+      "als": {
+        "alpha": 5,
+        "factors": 32,
+        "reg": 10
+      },
+      "biased_mf": {
+        "factors": 8,
+        "reg": 5
+      },
+      "ease": {
+        "reg": 500
+      },
+      "item_knn": {
+        "k": 20,
+        "shrinkage": 0
+      },
+      "item_mean": {
+        "damping": 10
+      },
+      "pure_svd": {
+        "factors": 10
+      }
+    },
+    "validation_ndcg10": {
+      "als": 0.23088219383439595,
+      "als_poppen": 0.22030693318306602,
+      "ease": 0.22129649416699246,
+      "item_knn": 0.21245994641599025,
+      "item_mean": 0.20871987436102343,
+      "popularity": 0.20228847657712498,
+      "pure_svd": 0.21932621332474272,
+      "random": 0.02108723454236598
+    }
+  },
+  "user_temporal": {
+    "beta": 0.1,
+    "better_baseline_on_validation": "item_knn",
+    "demographic_shrinkage": null,
+    "params": {
+      "als": {
+        "alpha": 5,
+        "factors": 32,
+        "reg": 10
+      },
+      "biased_mf": {
+        "factors": 8,
+        "reg": 5
+      },
+      "ease": {
+        "reg": 500
+      },
+      "item_knn": {
+        "k": 200,
+        "shrinkage": 10
+      },
+      "item_mean": {
+        "damping": 50
+      },
+      "pure_svd": {
+        "factors": 20
+      }
+    },
+    "validation_ndcg10": {
+      "als": 0.11883030694319043,
+      "als_poppen": 0.1136634077091829,
+      "ease": 0.12302108615574982,
+      "item_knn": 0.1282226509639241,
+      "item_mean": 0.04338209382031929,
+      "popularity": 0.0639313264175004,
+      "pure_svd": 0.12345403022982707,
+      "random": 0.008270691530015655
+    }
+  }
+}
