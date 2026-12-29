@@ -334,7 +334,7 @@ The full table is in [`results/report.md`](results/report.md).
 
 ## Changes after seeing results
 
-The first complete run is kept unchanged in `results/first_run/` (git commit `8a180a8`); the amendments are written up in [`PROTOCOL.md`](PROTOCOL.md). After seeing it I changed four things, in this order, and re-ran everything (items 1 to 4); after an independent review I made the further changes listed after the table.
+The first complete run is kept unchanged in `results/first_run/` (git commit `4007d58`); the amendments are written up in [`PROTOCOL.md`](PROTOCOL.md). After seeing it I changed four things, in this order, and re-ran everything (items 1 to 4); after an independent review I made the further changes listed after the table.
 
 1. **A mis-specified grid.** The biased-MF regularization grid (5, 10, 20, weighted by rating count) shrank every factor to zero, so nine grid points gave identical validation RMSE. New grid: 0.02 to 2.
 2. **Grid edges.** For every model whose chosen value sat on the edge of its grid, I extended the grid once (item-mean damping, item-kNN k, PureSVD factors, ALS factors, regularization and alpha, demographic shrinkage). Selection stayed "best validation NDCG@10"; test data was not used. Some optima still sit on an edge: item-mean damping 200, biased-MF factors 32 (A, A'), item-kNN shrinkage 50 in A, ALS alpha 1 and factors 64 in B, demographic shrinkage 2000 in A'. Those models may be slightly under-tuned.
@@ -364,7 +364,7 @@ That table is the original frozen run against the final amended run (which also 
 - **Post hoc analyses.** Forward chaining, the robustness variants and the serving policies were added after test numbers were visible.
 - **Protocol B is not a clean time split** (shared timestamps, cross-user future information); it is secondary for that reason.
 - **Catalog and users from one 1997-98 site.** No claim about other datasets, and no online or user-study evidence. The demo model is fitted on all 100,000 ratings and is not an evaluated model.
-- **Determinism.** Before the review changes, two full runs here were byte-identical (Linux, Python 3.13, pinned versions, one BLAS thread). **After them I ran the full regeneration once only**, so byte-identity of the final outputs across two runs is unverified locally; CI's regenerate-and-diff step is the check. A full regeneration takes roughly 15 to 25 minutes on two cores. CI regenerates them on a GitHub runner; whether a different CPU or BLAS build reproduces every printed digit is **unverified**. Other library versions and platforms are not verified.
+- **Determinism.** On 28 December 2026 a full regeneration with the pinned versions on Linux and Python 3.13 (one BLAS thread) was byte-identical to the committed `results/`. A second one, using the numerical library's code path for an older processor, changed only two numbers in `chosen_settings.json`, both in the 16th decimal place or beyond. CI therefore requires the reports and charts to match exactly and lets CSV and JSON numbers differ by one unit in the last printed digit (`tools/check_outputs.py`). Other library versions and platforms are not verified.
 - **Provenance.** I could not reach the GroupLens host from the build environment, so the SHA-256 values are those of three agreeing GitHub copies plus the published statistics, not GroupLens-published hashes (see `data/PROVENANCE.md`).
 
 ## Run it
@@ -373,7 +373,7 @@ That table is the original frozen run against the final amended run (which also 
 pip install -r requirements.txt -c constraints.txt
 python data/fetch_data.py      # downloads and verifies MovieLens 100K into data/raw (git-ignored)
 python run.py                  # regenerates every file in results/ (roughly 15 to 25 minutes on two cores)
-python -m pytest -q            # 129 tests; data-dependent ones skip if the data is absent
+python -m pytest -q            # 131 tests; data-dependent ones skip if the data is absent
 ```
 
 `REQUIRE_DATA=1` turns a missing dataset into a test failure instead of a skip (CI sets it). `RUN_SLOW=1 python -m pytest -q -m slow` regenerates everything into a temporary directory and compares byte for byte.
@@ -385,7 +385,7 @@ pip install -r requirements-app.txt -c constraints.txt
 streamlit run app/streamlit_app.py
 ```
 
-CI (`.github/workflows/ci.yml`) fetches the data with checksum verification, runs the tests, regenerates `results/` and fails on any difference from what is committed.
+CI (`.github/workflows/ci.yml`) fetches the data with checksum verification, runs the tests, regenerates `results/` and fails on any difference from what is committed beyond last-digit rounding in CSV and JSON files.
 
 ## Layout
 
@@ -399,7 +399,7 @@ CI (`.github/workflows/ci.yml`) fetches the data with checksum verification, run
 | `recs/forward.py`, `recs/robustness.py`, `recs/headline.py` | Forward chaining; protocol B robustness; generated headline text. |
 | `recs/demo.py`, `app/streamlit_app.py` | Demo logic and the Streamlit page. |
 | `results/` | Committed outputs: CSV tables, `report.md`, SVG charts, `first_run/`. |
-| `tests/` | 129 tests: metrics against hand-computed cases, leakage, determinism, evaluation edge cases, committed-output freshness, provenance, the headless app. |
+| `tests/` | 131 tests: metrics against hand-computed cases, leakage, determinism, evaluation edge cases, committed-output freshness, provenance, the headless app. |
 
 ## Tools
 

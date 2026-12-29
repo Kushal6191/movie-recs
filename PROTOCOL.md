@@ -95,7 +95,7 @@ any other project.
 
 ## Amendments after the first full run (2026-12-23)
 
-The first full run is committed unchanged in `results/first_run/` (git commit 8a180a8). After seeing it I changed
+The first full run is committed unchanged in `results/first_run/` (git commit 4007d58). After seeing it I changed
 the following, and everything else in this file stands. The changes follow from two problems found in that run, not
 from a wish to move a number, but they were made after the test numbers existed, so the final results are
 exploratory in that sense and the README reports both runs.
