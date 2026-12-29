@@ -32,6 +32,15 @@ def main() -> None:
     st.title("Movie recommendations on MovieLens 100K")
     st.caption("Implicit-feedback ALS fitted on all 100,000 ratings (1997-98) for demonstration. Not the evaluated model; see the README for results.")
     if not data_available():
+        # The hosted demo starts without the ratings, so download and verify them once.
+        from data.fetch_data import fetch
+
+        try:
+            with st.spinner("Downloading MovieLens 100K..."):
+                fetch()
+        except (SystemExit, OSError):
+            pass
+    if not data_available():
         st.error("MovieLens 100K is not in data/raw. Run `python data/fetch_data.py` first (the files are not stored in the repository because of the GroupLens licence).")
         return
 
