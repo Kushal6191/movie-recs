@@ -1,5 +1,7 @@
 # Movie recommendation engine on MovieLens 100K
 
+**[Try the live demo](https://kushalankush-movie-recs.streamlit.app/)** (free hosting: if it is asleep, press the wake button and wait about a minute)
+
 **Problem:** Does a personalized recommender beat simply showing the most popular movies?  
 **What I built:** Seven recommendation methods compared on a time-based split, and a demo app that explains each pick.  
 **Result:** 5.1% better than popularity overall, short of my 10% target, but 30% better for the 121 users who had a rating history.  
