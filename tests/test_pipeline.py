@@ -133,7 +133,7 @@ def test_first_run_record_is_kept_and_unchanged_in_shape():
 def test_readme_tables_are_the_generated_tables():
     need_outputs()
     blocks = (RESULTS / "readme_blocks.md").read_text()
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "docs" / "FULL_REPORT.md").read_text()
     names = re.findall(r"<!-- BEGIN (\w+) -->", blocks)
     assert names
     embedded = re.findall(r"<!-- BEGIN (\w+) -->", readme)
@@ -230,7 +230,7 @@ def test_readme_first_run_table_matches_the_kept_first_run():
     need_outputs()
     first = pd.read_csv(RESULTS / "first_run" / "targets.csv")
     final = pd.read_csv(RESULTS / "targets.csv")
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "docs" / "FULL_REPORT.md").read_text()
     cell = lambda r: f"{r.relative_improvement * 100:+.1f}% ({r.rel_ci_low * 100:+.1f}% to {r.rel_ci_high * 100:+.1f}%)"
     for p, n in ((PRIMARY, "A"), (SENSITIVITY, "A'"), (SECONDARY, "B")):
         f = first[(first.protocol == p) & first.criterion.str.startswith("T1")].iloc[0]
@@ -241,13 +241,13 @@ def test_readme_first_run_table_matches_the_kept_first_run():
 def test_readme_states_the_true_test_count():
     out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"], cwd=ROOT, capture_output=True, text=True)
     n = int(re.search(r"(\d+) tests? collected", out.stdout).group(1))
-    assert f"{n} tests" in (ROOT / "README.md").read_text()
+    assert f"{n} tests" in (ROOT / "docs" / "FULL_REPORT.md").read_text()
 
 
 def test_readme_numbers_about_the_data_match_the_data(real_ratings):
     from recs.split import tied_share
 
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "docs" / "FULL_REPORT.md").read_text()
     assert f"{tied_share(real_ratings) * 100:.1f}% of ratings share a timestamp" in readme
     assert "100,000 ratings" in readme and "943 users" in readme and "1,682 movies" in readme
 
@@ -256,5 +256,5 @@ def test_readme_discloses_the_first_run_commit():
     log = subprocess.run(["git", "log", "--format=%h %s"], cwd=ROOT, capture_output=True, text=True)
     if log.returncode != 0:
         pytest.skip("not a git checkout")
-    short = re.search(r"git commit `([0-9a-f]{7})`", (ROOT / "README.md").read_text()).group(1)
+    short = re.search(r"git commit `([0-9a-f]{7})`", (ROOT / "docs" / "FULL_REPORT.md").read_text()).group(1)
     assert any(line.startswith(short) and "First full run" in line for line in log.stdout.splitlines())

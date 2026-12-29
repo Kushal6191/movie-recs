@@ -402,5 +402,5 @@ def test_same_users_get_the_same_interval_in_t1_and_t2_of_protocol_b():
 
 
 def test_readme_never_reads_non_significance_as_equivalence():
-    text = (ROOT / "README.md").read_text().lower()
+    text = (ROOT / "docs" / "FULL_REPORT.md").read_text().lower()
     assert "level with pure" not in text and "not evidence that they are equivalent" in text
